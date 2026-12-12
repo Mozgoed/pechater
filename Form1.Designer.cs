@@ -48,6 +48,8 @@
             this.numSlowDelay = new System.Windows.Forms.NumericUpDown();
             this.lblSlowLettersCount = new System.Windows.Forms.Label();
             this.numSlowLettersCount = new System.Windows.Forms.NumericUpDown();
+            this.btnToBase64 = new System.Windows.Forms.Button();
+            this.btnFromBase64 = new System.Windows.Forms.Button();
             ((System.ComponentModel.ISupportInitialize)(this.numTimeDelay)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numSpeed)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.numTypeDelay)).BeginInit();
@@ -313,11 +315,59 @@
             0});
             this.numSlowLettersCount.ValueChanged += new System.EventHandler(this.numSlowLettersCount_ValueChanged);
             // 
+            // btnToBase64
+            // 
+            this.btnToBase64.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnToBase64.Location = new System.Drawing.Point(209, 307);
+            this.btnToBase64.Name = "btnToBase64";
+            this.btnToBase64.Size = new System.Drawing.Size(73, 23);
+            this.btnToBase64.TabIndex = 19;
+            this.btnToBase64.Text = "→ Base64";
+            this.btnToBase64.UseVisualStyleBackColor = true;
+            this.btnToBase64.Click += new System.EventHandler(this.btnToBase64_Click);
+            // 
+            // btnFromBase64
+            // 
+            this.btnFromBase64.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnFromBase64.Location = new System.Drawing.Point(287, 307);
+            this.btnFromBase64.Name = "btnFromBase64";
+            this.btnFromBase64.Size = new System.Drawing.Size(79, 23);
+            this.btnFromBase64.TabIndex = 20;
+            this.btnFromBase64.Text = "← Base64";
+            this.btnFromBase64.UseVisualStyleBackColor = true;
+            this.btnFromBase64.Click += new System.EventHandler(this.btnFromBase64_Click);
+            // 
+            // btnToBtoa
+            // 
+            this.btnToBtoa.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnToBtoa.Location = new System.Drawing.Point(209, 336);
+            this.btnToBtoa.Name = "btnToBtoa";
+            this.btnToBtoa.Size = new System.Drawing.Size(73, 23);
+            this.btnToBtoa.TabIndex = 21;
+            this.btnToBtoa.Text = "→ btoa (JS)";
+            this.btnToBtoa.UseVisualStyleBackColor = true;
+            this.btnToBtoa.Click += new System.EventHandler(this.btnToBtoa_Click);
+            // 
+            // btnFromBtoa
+            // 
+            this.btnFromBtoa.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnFromBtoa.Location = new System.Drawing.Point(287, 336);
+            this.btnFromBtoa.Name = "btnFromBtoa";
+            this.btnFromBtoa.Size = new System.Drawing.Size(79, 23);
+            this.btnFromBtoa.TabIndex = 22;
+            this.btnFromBtoa.Text = "← atob (JS)";
+            this.btnFromBtoa.UseVisualStyleBackColor = true;
+            this.btnFromBtoa.Click += new System.EventHandler(this.btnFromBtoa_Click);
+            // 
             // Form1
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(378, 316);
+            this.ClientSize = new System.Drawing.Size(378, 342);
+            this.Controls.Add(this.btnFromBtoa);
+            this.Controls.Add(this.btnToBtoa);
+            this.Controls.Add(this.btnFromBase64);
+            this.Controls.Add(this.btnToBase64);
             this.Controls.Add(this.lblSlowLettersCount);
             this.Controls.Add(this.numSlowLettersCount);
             this.Controls.Add(this.lblSlowDelay);
@@ -338,7 +388,7 @@
             this.Controls.Add(this.btnStart);
             this.Controls.Add(this.txtText);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
-            this.MinimumSize = new System.Drawing.Size(394, 354);
+            this.MinimumSize = new System.Drawing.Size(394, 380);
             this.Name = "Form1";
             this.Text = "Печатер .Net by Mozgoed";
             ((System.ComponentModel.ISupportInitialize)(this.numTimeDelay)).EndInit();
@@ -372,6 +422,13 @@
         private System.Windows.Forms.NumericUpDown numSlowDelay;
         private System.Windows.Forms.Label lblSlowLettersCount;
         private System.Windows.Forms.NumericUpDown numSlowLettersCount;
+        private System.Windows.Forms.Button btnToBase64;
+        private System.Windows.Forms.Button btnFromBase64;
+        private System.Windows.Forms.Button btnToBtoa;
+        private System.Windows.Forms.Button btnFromBtoa;
     }
 }
+
+
+
 

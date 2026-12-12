@@ -16,13 +16,35 @@ namespace pechater
     {
         public Form1()
         {
+            btnToBtoa = new Button();
+            btnFromBtoa = new Button();
             InitializeComponent();
-            Text += " " + Assembly.GetEntryAssembly().GetName().Version.ToString();
+
+            // Keep the conversion rows in place while adding room below them.
+            int bottomMargin = btnToBtoa.Top - btnToBase64.Bottom + txtText.Top;
+            int extraHeight = Math.Max(btnToBtoa.Bottom, btnFromBtoa.Bottom) + bottomMargin - ClientSize.Height;
+            if (extraHeight > 0)
+            {
+                int formHeight = Height + extraHeight;
+                Height = formHeight;
+                btnStart.Height -= extraHeight;
+                btnToBase64.Top -= extraHeight;
+                btnFromBase64.Top -= extraHeight;
+                btnToBtoa.Top -= extraHeight;
+                btnFromBtoa.Top -= extraHeight;
+                MinimumSize = new Size(MinimumSize.Width, formHeight);
+            }
+
+            var asm = Assembly.GetEntryAssembly();
+            if (asm != null)
+            {
+                Text += " " + asm.GetName().Version.ToString();
+            }
         }
         BackgroundWorker worker;
         private void btnStart_Click(object sender, EventArgs e)
         {
-            if(btnStart.Text=="Старт")
+            if (btnStart.Text == "Старт")
             {
                 foreach (Control control in Controls)
                     control.Enabled = false;
@@ -37,7 +59,7 @@ namespace pechater
             }
             else
             {
-                if(worker.IsBusy)
+                if (worker.IsBusy)
                     worker.CancelAsync();
             }
         }
@@ -61,14 +83,14 @@ namespace pechater
             if (numSlowLettersCount.Value > 0)
                 firstSymbolb = true;
 
-                if (radTypeDelay.Checked)
+            if (radTypeDelay.Checked)
             {
                 for (int i = 0; i < txtText.Text.Length; i++)
                 {
                     if (numTypeDelay.Value >= 0)
                         System.Threading.Thread.Sleep((int)numTypeDelay.Value);
-                    if(text[i] == '^' || text[i] == '%' || text[i]=='+')
-                        SendKeys.SendWait("{"+text[i].ToString()+"}");
+                    if (text[i] == '^' || text[i] == '%' || text[i] == '+')
+                        SendKeys.SendWait("{" + text[i].ToString() + "}");
                     else
                         SendKeys.SendWait(text[i].ToString());
                     if (firstSymbolb && firstSymbol++ < numSlowLettersCount.Value) System.Threading.Thread.Sleep((int)numSlowDelay.Value);
@@ -105,7 +127,6 @@ namespace pechater
                         }
                     }
                 }
-
             }
         }
 
@@ -147,17 +168,14 @@ namespace pechater
         {
             if (numTimeDelay.Value >= 0)
                 System.Threading.Thread.Sleep((int)numTimeDelay.Value * 1000);
-            
+
             for (byte b = 0; b < 255; b++)
                 SendKeys.SendWait("{BS}");
         }
 
         private void chbOnTop_CheckedChanged(object sender, EventArgs e)
         {
-            if (chbOnTop.Checked)
-                TopMost = true;
-            else
-                TopMost = false;
+            TopMost = chbOnTop.Checked;
         }
 
         private void btnRu2En_Click(object sender, EventArgs e)
@@ -171,6 +189,59 @@ namespace pechater
             txtText.Text = result;
         }
 
+        private void btnToBase64_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                byte[] bytes = Encoding.UTF8.GetBytes(txtText.Text);
+                txtText.Text = Convert.ToBase64String(bytes);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка кодирования: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnFromBase64_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                byte[] bytes = Convert.FromBase64String(txtText.Text);
+                txtText.Text = Encoding.UTF8.GetString(bytes);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка декодирования: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnToBtoa_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // JavaScript btoa: each char as Latin1 byte (ISO-8859-1)
+                byte[] bytes = Encoding.GetEncoding("ISO-8859-1").GetBytes(txtText.Text);
+                txtText.Text = Convert.ToBase64String(bytes);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка btoa: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void btnFromBtoa_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // JavaScript atob: base64 -> Latin1 string
+                byte[] bytes = Convert.FromBase64String(txtText.Text);
+                txtText.Text = Encoding.GetEncoding("ISO-8859-1").GetString(bytes);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка atob: " + ex.Message, "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
 
         private void numSlowLettersCount_ValueChanged(object sender, EventArgs e)
         {
@@ -189,7 +260,7 @@ namespace pechater
         }
     }
 
-    struct keys
+    public struct keys
     {
         char[,] key;
         Lang from;
@@ -274,7 +345,7 @@ namespace pechater
         }
         public char getChar(char letter, Lang to)
         {
-            for(byte b = 0; b < key.GetLength(1); b++)
+            for (byte b = 0; b < key.GetLength(1); b++)
             {
                 if (letter == key[(byte)from, b])
                     return key[(byte)to, b];
@@ -282,9 +353,12 @@ namespace pechater
             return letter;
         }
     }
-    enum Lang : byte
+    public enum Lang : byte
     {
         en = 0,
         ru = 1
     }
 }
+
+
+
