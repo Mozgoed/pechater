@@ -14,6 +14,25 @@ namespace pechater
 {
     public partial class Form1 : Form
     {
+        // Leave time for the receiving application to process each injected character.
+        private const int MIN_KEY_INTERVAL_MS = 50;
+
+        private readonly CheckBox chbAutoLayout = new CheckBox
+        {
+            Name = "chbAutoLayout",
+            Text = "Автосмена раскладки",
+            AutoSize = true,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right
+        };
+
+        private readonly ComboBox cmbLayoutShortcut = new ComboBox
+        {
+            Name = "cmbLayoutShortcut",
+            AccessibleName = "Сочетание клавиш для смены раскладки",
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Anchor = AnchorStyles.Top | AnchorStyles.Right
+        };
+
         public Form1()
         {
             btnToBtoa = new Button();
@@ -35,6 +54,27 @@ namespace pechater
                 MinimumSize = new Size(MinimumSize.Width, formHeight);
             }
 
+            chbAutoLayout.TabIndex = chbOnTop.TabIndex + 1;
+            Controls.Add(chbAutoLayout);
+            // Resolve AutoSize before positioning the right-anchored checkbox.
+            chbAutoLayout.Size = chbAutoLayout.PreferredSize;
+            chbAutoLayout.Location = new Point(chbOnTop.Left, btnStart.Top);
+            int gap = btnStart.Top - chbOnTop.Bottom;
+            cmbLayoutShortcut.TabIndex = chbAutoLayout.TabIndex + 1;
+            cmbLayoutShortcut.Items.AddRange(new object[]
+            {
+                LayoutShortcut.WinSpace, LayoutShortcut.CtrlShift, LayoutShortcut.AltShift
+            });
+            cmbLayoutShortcut.SelectedItem = LayoutShortcut.CtrlShift;
+            Controls.Add(cmbLayoutShortcut);
+            cmbLayoutShortcut.Width = btnStart.Width;
+            cmbLayoutShortcut.Location = new Point(btnStart.Left, chbAutoLayout.Bottom + gap);
+            int rowHeight = cmbLayoutShortcut.Bottom + gap - btnStart.Top;
+            Height += rowHeight;
+            MinimumSize = new Size(MinimumSize.Width, Height);
+            btnStart.SetBounds(btnStart.Left, btnStart.Top + rowHeight,
+                btnStart.Width, btnStart.Height - rowHeight);
+
             var asm = Assembly.GetEntryAssembly();
             if (asm != null)
             {
@@ -52,7 +92,38 @@ namespace pechater
                 btnStart.Text = "Стоп";
 
                 worker = new BackgroundWorker();
-                worker.DoWork += Worker_DoWork;
+                bool autoLayout = chbAutoLayout.Checked;
+                var shortcut = (LayoutShortcut)cmbLayoutShortcut.SelectedItem;
+                string text = txtText.Text.Replace("\r\n", "\n").Replace('\r', '\n');
+                int startDelay = Math.Max(0, (int)numTimeDelay.Value) * 1000;
+                int delay = radTypeDelay.Checked ? Math.Max(0, (int)numTypeDelay.Value)
+                    : numSpeed.Value == 0 ? 0 : (int)(60000 / numSpeed.Value);
+                int slowCount = !autoLayout && !radTypeDelay.Checked && numSpeed.Value == 0
+                    ? 0 : (int)numSlowLettersCount.Value;
+                int slowDelay = (int)numSlowDelay.Value;
+                worker.DoWork += (source, args) =>
+                {
+                    System.Threading.Thread.Sleep(startDelay);
+                    // SendKeys interprets punctuation in user text as keyboard commands.
+                    var keyboard = new LayoutKeyboard(shortcut);
+                    for (int i = 0; i < text.Length; i++)
+                    {
+                        System.Threading.Thread.Sleep(Math.Max(delay, MIN_KEY_INTERVAL_MS));
+                        if (worker.CancellationPending)
+                            break;
+                        char character = text[i];
+                        if (autoLayout)
+                        {
+                            keyboard.SelectLayout(character);
+                            if (worker.CancellationPending)
+                                break;
+                        }
+                        keyboard.TypeCharacter(character);
+                        if (i < slowCount)
+                            System.Threading.Thread.Sleep(slowDelay);
+                    }
+                    args.Cancel = worker.CancellationPending;
+                };
                 worker.RunWorkerCompleted += Worker_RunWorkerCompleted;
                 worker.WorkerSupportsCancellation = true;
                 worker.RunWorkerAsync();
@@ -69,65 +140,8 @@ namespace pechater
             foreach (Control control in Controls)
                 control.Enabled = true;
             btnStart.Text = "Старт";
-        }
-
-        private void Worker_DoWork(object sender, DoWorkEventArgs e)
-        {
-            if (numTimeDelay.Value >= 0)
-                System.Threading.Thread.Sleep((int)numTimeDelay.Value * 1000);
-
-            string text = txtText.Text;
-
-            bool firstSymbolb = false;
-            byte firstSymbol = 0;
-            if (numSlowLettersCount.Value > 0)
-                firstSymbolb = true;
-
-            if (radTypeDelay.Checked)
-            {
-                for (int i = 0; i < txtText.Text.Length; i++)
-                {
-                    if (numTypeDelay.Value >= 0)
-                        System.Threading.Thread.Sleep((int)numTypeDelay.Value);
-                    if (text[i] == '^' || text[i] == '%' || text[i] == '+')
-                        SendKeys.SendWait("{" + text[i].ToString() + "}");
-                    else
-                        SendKeys.SendWait(text[i].ToString());
-                    if (firstSymbolb && firstSymbol++ < numSlowLettersCount.Value) System.Threading.Thread.Sleep((int)numSlowDelay.Value);
-                    else if (firstSymbolb) firstSymbolb = false;
-                    if (worker.CancellationPending)
-                    {
-                        e.Cancel = true;
-                        return;
-                    }
-                }
-            }
-            else
-            {
-                if (numSpeed.Value == 0)
-                    SendKeys.SendWait(text);
-                else
-                {
-                    int delay = (int)(60000 / numSpeed.Value);
-                    for (int i = 0; i < text.Length; i++)
-                    {
-                        System.Threading.Thread.Sleep(delay);
-
-                        if (text[i] == '^' || text[i] == '%' || text[i] == '+')
-                            SendKeys.SendWait("{" + text[i].ToString() + "}");
-                        else
-                            SendKeys.SendWait(text[i].ToString());
-
-                        if (firstSymbolb && firstSymbol++ < numSlowLettersCount.Value) System.Threading.Thread.Sleep((int)numSlowDelay.Value);
-                        else if (firstSymbolb) firstSymbolb = false;
-                        if (worker.CancellationPending)
-                        {
-                            e.Cancel = true;
-                            return;
-                        }
-                    }
-                }
-            }
+            if (e.Error != null)
+                MessageBox.Show(this, e.Error.Message, "Ошибка ввода", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         private void btnCleanHTML_Click(object sender, EventArgs e)
