@@ -31,8 +31,6 @@ namespace pechater.Tests
                 Console.WriteLine("\nALL TESTS PASSED!");
             }
             
-            Console.WriteLine("\nPress any key to exit...");
-            Console.ReadKey();
         }
 
         static void RunKeyboardLayoutTests()
@@ -118,6 +116,18 @@ namespace pechater.Tests
         static void RunBase64Tests()
         {
             Console.WriteLine("\n--- Base64 Tests ---");
+            Assert("btoa Latin-1", JavaScriptBase64.Btoa("ÿ"), "/w==");
+            Assert("atob unpadded", JavaScriptBase64.Atob("/w"), "ÿ");
+            Assert("atob whitespace", JavaScriptBase64.Atob("Y Q==\n"), "a");
+            try
+            {
+                JavaScriptBase64.Btoa("Я");
+                AssertFail("btoa should reject non-Latin-1 characters");
+            }
+            catch (FormatException)
+            {
+                AssertPass("btoa rejects non-Latin-1 characters");
+            }
             
             // Simple string
             string input = "Hello World";
@@ -159,7 +169,7 @@ namespace pechater.Tests
             // Invalid base64 throws
             try
             {
-                Convert.FromBase64String("This is not valid base64!!!");
+                JavaScriptBase64.DecodeBytes("This is not valid base64!!!");
                 AssertFail("Invalid Base64 should throw FormatException");
             }
             catch (FormatException)
