@@ -208,7 +208,7 @@ namespace pechater
             try
             {
                 byte[] bytes = Encoding.UTF8.GetBytes(txtText.Text);
-                txtText.Text = Convert.ToBase64String(bytes);
+                txtText.Text = Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
             }
             catch (Exception ex)
             {
@@ -220,7 +220,8 @@ namespace pechater
         {
             try
             {
-                byte[] bytes = Convert.FromBase64String(txtText.Text);
+                string base64 = txtText.Text.Replace('-', '+').Replace('_', '/');
+                byte[] bytes = JavaScriptBase64.DecodeBytes(base64);
                 txtText.Text = Encoding.UTF8.GetString(bytes);
             }
             catch (Exception ex)
@@ -233,9 +234,7 @@ namespace pechater
         {
             try
             {
-                // JavaScript btoa: each char as Latin1 byte (ISO-8859-1)
-                byte[] bytes = Encoding.GetEncoding("ISO-8859-1").GetBytes(txtText.Text);
-                txtText.Text = Convert.ToBase64String(bytes);
+                txtText.Text = JavaScriptBase64.Btoa(txtText.Text);
             }
             catch (Exception ex)
             {
@@ -247,9 +246,7 @@ namespace pechater
         {
             try
             {
-                // JavaScript atob: base64 -> Latin1 string
-                byte[] bytes = Convert.FromBase64String(txtText.Text);
-                txtText.Text = Encoding.GetEncoding("ISO-8859-1").GetString(bytes);
+                txtText.Text = JavaScriptBase64.Atob(txtText.Text);
             }
             catch (Exception ex)
             {
