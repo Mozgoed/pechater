@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This is a C# Windows Forms application (`.NET Framework 4.0`) with the following structure:
+This is a C# Windows Forms application (`.NET Framework 4.8`) with the following structure:
 
 ```
 pechater/
@@ -32,11 +32,11 @@ pechater/
 | `devenv pechater.sln` | Open in Visual Studio |
 | `pechater.exe` | Run from `bin/Debug/` or `bin/Release/` |
 
-No automated test framework is configured.
+CI uses Microsoft.NETFramework.ReferenceAssemblies.net48. For local builds install the .NET Framework 4.8 Developer Pack.
 
 ## Coding Style & Naming Conventions
 
-- **Language**: C# 7.0+ (compatible with .NET Framework 4.0)
+- **Language**: C# 7.0+ (compatible with .NET Framework 4.8)
 - **Indentation**: 4 spaces (Visual Studio default)
 - **Naming**:
   - Classes/Methods/Properties: `PascalCase`
@@ -48,16 +48,15 @@ No automated test framework is configured.
 
 ## Testing Guidelines
 
-No unit test project or testing framework is currently configured. If adding tests:
-- Create a separate test project (e.g., `pechater.Tests`)
-- Use MSTest, NUnit, or xUnit compatible with .NET Framework 4.0
-- Place tests under a `Tests/` directory
+The solution includes the noninteractive console test project `pechater.Tests`.
+After building, run `pechater.Tests\bin\Debug\pechater.Tests.exe` or its Release equivalent.
+A nonzero exit code indicates failure.
 
 ## Commit & Pull Request Guidelines
 
 - **Commit messages**: Use imperative mood ("Add feature", "Fix bug")
 - **Scope**: Keep commits focused on a single logical change
-- **Branching**: Work on feature branches off `main`/`master`
+- **Branching**: Start feature branches from `develop` and merge back into it. Check Debug and Release before promoting `develop` to `main`. Every push to `main` publishes a release after tests pass.
 - **PR requirements**: 
   - Clear description of changes
   - Reference related issues
@@ -69,4 +68,4 @@ No unit test project or testing framework is currently configured. If adding tes
 - **Secrets**: Never commit connection strings, API keys, or credentials
 - **Settings**: Use `Properties/Settings.settings` for user-scoped configuration
 - **Resources**: Embedded via `.resx` files; avoid hardcoded file paths
-- **Target Framework**: Locked to .NET Framework 4.0 — avoid newer APIs without polyfills
+- **Target Framework**: .NET Framework 4.8, AnyCPU. Keep the application distributable as a single executable.

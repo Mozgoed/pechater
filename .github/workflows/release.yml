@@ -24,33 +24,8 @@ jobs:
 
       - uses: microsoft/setup-msbuild@v2
 
-      - name: Get .NET Framework 4.0 reference assemblies
-        shell: pwsh
-        run: |
-          $zip = Join-Path $env:RUNNER_TEMP 'net40.zip'
-          $url = 'https://api.nuget.org/v3-flatcontainer/microsoft.netframework.referenceassemblies.net40/1.0.3/microsoft.netframework.referenceassemblies.net40.1.0.3.nupkg'
-          Invoke-WebRequest $url -OutFile $zip -MaximumRetryCount 3
-          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne '54D6E20A1B61CAF79395D6D71D091265E81F5A5705AC4AE52AF45CA143C3C694') {
-              throw 'Unexpected .NET reference package checksum'
-          }
-          Expand-Archive $zip (Join-Path $env:RUNNER_TEMP 'net40')
-
-      - name: Build and verify Release
-        shell: pwsh
-        run: |
-          $file = 'Properties/AssemblyInfo.cs'
-          $source = Get-Content $file -Raw
-          $source = $source -replace '(?m)^(\[assembly: Assembly(?:File)?Version\(")[\d.]+', ('${1}' + $env:VERSION + '.0')
-          Set-Content $file $source -Encoding utf8BOM -NoNewline
-
-          $root = Join-Path $env:RUNNER_TEMP 'net40/build'
-          $refs = Join-Path $root '.NETFramework/v4.0'
-          msbuild pechater.csproj /p:Configuration=Release /p:Platform=AnyCPU "/p:TargetFrameworkRootPath=$root/" "/p:FrameworkPathOverride=$refs"
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $exe = Get-Item 'bin/Release/pechater.exe'
-          if ([Reflection.AssemblyName]::GetAssemblyName($exe.FullName).Version.ToString(3) -ne $env:VERSION) {
-              throw 'Unexpected executable version'
-          }
+      - name: Build and test Release
+        run: ./.github/build.ps1 -Configuration Release -Version $env:VERSION
 
       - name: Publish executable
         shell: pwsh
